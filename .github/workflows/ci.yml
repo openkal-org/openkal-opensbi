@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      MCPP_VERSION: 2026.8.27.1
-      XLINGS_VERSION: v2026.8.17.2
+      MCPP_VERSION: 2026.12.13.1
+      XLINGS_VERSION: v2026.12.5.3
       XLINGS_NON_INTERACTIVE: '1'
       # The branch of the specification this backend is verified against. It
       # moves with this one; when both are on `main` this becomes `main`.
@@ -108,6 +108,12 @@ jobs:
           fi
           mcpp --version
           mcpp self config --mirror GLOBAL
+          # THE BUILD PROGRAMS' TOOLCHAIN, INSTALLED AND NAMED. openkal 0.27 has a build program
+          # (openkal.buildinfo), compiled for this machine; the toolchain a clean runner selects
+          # implicitly has no C runtime payload, and its hermetic link check refused it ("the sandbox
+          # toolchain resolves its C runtime outside the sandbox").
+          mcpp toolchain install gcc 16.1.0
+          mcpp toolchain default gcc@16.1.0
           # CROSS-VALIDATION: BUILD THE mcpp UNDER REVIEW AND USE THAT ONE.
           #
           # Empty in the ordinary run, so this job keeps testing the RELEASED
@@ -185,7 +191,7 @@ jobs:
       - name: Point at the specification's working tree
         run: |
           set -euo pipefail
-          git clone --quiet https://github.com/mcpplibs/openkal .spec
+          git clone --quiet https://github.com/openkal-org/openkal .spec
           if git -C .spec rev-parse --verify --quiet "origin/$OPENKAL_BRANCH" > /dev/null; then
             git -C .spec checkout --quiet "origin/$OPENKAL_BRANCH"
             echo "the specification is at $OPENKAL_BRANCH"
@@ -268,7 +274,7 @@ jobs:
       - name: The conformance suite runs on the machine with no operating system
         run: |
           set -euo pipefail
-          git clone --quiet https://github.com/mcpplibs/openkal "$RUNNER_TEMP/spec"
+          git clone --quiet https://github.com/openkal-org/openkal "$RUNNER_TEMP/spec"
           if git -C "$RUNNER_TEMP/spec" rev-parse --verify --quiet \
                "origin/$OPENKAL_BRANCH" > /dev/null; then
             git -C "$RUNNER_TEMP/spec" checkout --quiet "origin/$OPENKAL_BRANCH"
@@ -325,8 +331,8 @@ jobs:
       # The specification is taken from the branch of the same name where one
       # exists, so a change spanning both repositories is reviewed as a whole.
       OPENKAL_BRANCH: ${{ github.head_ref || github.ref_name }}
-      MCPP_VERSION: 2026.8.27.1
-      XLINGS_VERSION: v2026.8.17.2
+      MCPP_VERSION: 2026.12.13.1
+      XLINGS_VERSION: v2026.12.5.3
       XLINGS_NON_INTERACTIVE: '1'
     steps:
       - uses: actions/checkout@v4
@@ -416,6 +422,15 @@ jobs:
           fi
           mcpp --version
           mcpp self config --mirror GLOBAL
+          # THE BUILD PROGRAMS' TOOLCHAIN, INSTALLED AND NAMED. openkal 0.27 has a build program
+          # (openkal.buildinfo), compiled for this machine; the toolchain a clean runner selects
+          # implicitly has no C runtime payload, and its hermetic link check refused it ("the sandbox
+          # toolchain resolves its C runtime outside the sandbox"). The index has no gcc for macOS,
+          # whose default toolchain (the system's LLVM) carries its runtime itself.
+          if [ "$RUNNER_OS" != macOS ]; then
+            mcpp toolchain install gcc 16.1.0
+            mcpp toolchain default gcc@16.1.0
+          fi
           # CROSS-VALIDATION: BUILD THE mcpp UNDER REVIEW AND USE THAT ONE.
           #
           # Empty in the ordinary run, so this job keeps testing the RELEASED
@@ -493,7 +508,7 @@ jobs:
       - name: Point at the specification's working tree
         run: |
           set -euo pipefail
-          git clone --quiet https://github.com/mcpplibs/openkal .spec
+          git clone --quiet https://github.com/openkal-org/openkal .spec
           if git -C .spec rev-parse --verify --quiet "origin/$OPENKAL_BRANCH" > /dev/null; then
             git -C .spec checkout --quiet "origin/$OPENKAL_BRANCH"
             echo "the specification is at $OPENKAL_BRANCH"
