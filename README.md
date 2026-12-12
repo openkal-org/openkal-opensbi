@@ -4,17 +4,18 @@ An implementation of [openkal][kal] on the RISC-V Supervisor Binary Interface.
 
 ```toml
 [dependencies]
-openkal         = "0.26.0"
-openkal-opensbi = "0.10.1"
+openkal         = "0.27.0"
+openkal-opensbi = "0.11.0"
 ```
 
 
 ## What 0.11.0 changes (openkal 0.27)
 
 openkal 0.27 converges the surface (its `docs/model.md` is the model, `docs/migration/0.27.md` the
-names), and this implementation follows it; nothing behaves differently. `src/general.cpp` holds the
+names), and this implementation follows it: what it provided behaves as before under the new names, and what is
+new is stated here. `src/general.cpp` holds the
 general operations: `kal_close` and `kal_stream_of` dispatch on a handle's kind, `kal_props` on an
-interface's position, to the unit that implements each.
+interface's position, to the unit that implements each. `openkal.fs` is not provided, so neither is a file with no name: the machine has no file system.
 
 ## What 0.10.1 corrects
 
